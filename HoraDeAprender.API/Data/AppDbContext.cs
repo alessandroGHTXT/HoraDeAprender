@@ -14,5 +14,6 @@ namespace HoraDeAprender.API.Data
         public DbSet<PreCadastro> PreCadastros { get; set; }
         public DbSet<RelatorioDesempenho> RelatoriosDesempenho { get; set; }
         public DbSet<BancoMaterial> BancoMateriais { get; set; }
+        public DbSet<Relatorio> Relatorios { get; set; }
     }
 }
