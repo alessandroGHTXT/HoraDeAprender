@@ -3,66 +3,96 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Portal Educacional - Hora de Aprender</title>
-    <script src="https://cdn.tailwindcss.com"></script>
+    <title>Hora de Aprender - Pré-Cadastro</title>
+    <style>
+        body { font-family: Arial, sans-serif; background-color: #f4f6f9; margin: 0; padding: 40px; }
+        .container { max-width: 500px; margin: 0 auto; background: white; padding: 30px; border-radius: 8px; box-shadow: 0 4px 10px rgba(0,0,0,0.1); }
+        h2 { color: #333; text-align: center; }
+        .form-group { margin-bottom: 15px; }
+        label { display: block; margin-bottom: 5px; color: #555; font-weight: bold; }
+        input[type="text"], input[type="email"] { width: 100%; padding: 10px; border: 1px solid #ccc; border-radius: 4px; box-sizing: border-box; }
+        button { width: 100%; padding: 12px; background-color: #007bff; border: none; color: white; font-size: 16px; border-radius: 4px; cursor: pointer; }
+        button:hover { background-color: #0056b3; }
+        #mensagem { margin-top: 15px; text-align: center; font-weight: bold; }
+    </style>
 </head>
-<body class="bg-slate-50 min-h-screen flex flex-col justify-between font-sans text-slate-800">
+<body>
 
-    <!-- Header / Navbar -->
-    <header class="bg-white border-b border-slate-200 py-4 px-6 md:px-12 flex justify-between items-center shadow-sm">
-        
-        <!-- Esquerda: Logo e Botão Sobre Estilizado -->
-        <div class="flex items-center space-x-6">
-            <div class="flex items-center space-x-3">
-                <div class="bg-blue-600 text-white p-2 rounded-lg font-bold text-xl">🎓</div>
-                <span class="text-xl font-bold tracking-tight text-slate-900 hidden sm:inline">Hora de Aprender</span>
-            </div>
-
-            <!-- Botão "Sobre" Estilizado no Canto Superior Esquerdo -->
-            <a href="sobre.html" class="bg-amber-500 hover:bg-amber-600 text-white font-bold px-4 py-2 rounded-xl transition shadow-sm hover:shadow-md transform hover:-translate-y-0.5 text-xs md:text-sm flex items-center space-x-1.5 border border-amber-400">
-                <span>ℹ️</span>
-                <span>Sobre a Escola</span>
-            </a>
+<div class="container">
+    <h2>Pré-Cadastro - Hora de Aprender</h2>
+    <form id="formPreCadastro">
+        <div class="form-group">
+            <label for="nomeAluno">Nome do Aluno:</label>
+            <input type="text" id="nomeAluno" required>
         </div>
-
-        <!-- Direita: Texto informativo -->
-        <div class="text-sm text-slate-500 hidden md:block">Sistema de Gestão Escolar Integrado</div>
-    </header>
-
-    <!-- Main Content -->
-    <main class="flex-grow flex items-center justify-center p-6">
-        <div class="w-full max-w-4xl text-center">
-            <h1 class="text-3xl md:text-4xl font-extrabold text-slate-900 mb-4 tracking-tight">Bem-vindo ao Portal Escolar</h1>
-            <p class="text-slate-600 mb-10 max-w-xl mx-auto text-base">Selecione abaixo o seu perfil de acesso para interagir com o portal de matrículas, relatórios e gestão académica.</p>
-
-            <div class="grid md:grid-cols-2 gap-6 max-w-2xl mx-auto">
-                <!-- Card Pais -->
-                <div class="bg-white p-8 rounded-2xl border border-slate-200 shadow-sm hover:shadow-md transition duration-200 flex flex-col justify-between">
-                    <div>
-                        <div class="w-12 h-12 bg-blue-50 text-blue-600 rounded-xl flex items-center justify-center text-2xl mx-auto mb-4">👨‍👩‍👧</div>
-                        <h2 class="text-lg font-bold text-slate-900 mb-2">Área do Responsável</h2>
-                        <p class="text-sm text-slate-500 mb-6">Aceda à sua conta, consulte relatórios, comunicados ou solicite novas pré-matrículas.</p>
-                    </div>
-                    <a href="login-responsavel.html" class="block w-full bg-blue-600 hover:bg-blue-700 text-white font-medium py-2.5 px-4 rounded-xl transition duration-150 text-center">Aceder Portal Pais</a>
-                </div>
-
-                <!-- Card Professor / Admin -->
-                <div class="bg-white p-8 rounded-2xl border border-slate-200 shadow-sm hover:shadow-md transition duration-200 flex flex-col justify-between">
-                    <div>
-                        <div class="w-12 h-12 bg-amber-50 text-amber-600 rounded-xl flex items-center justify-center text-2xl mx-auto mb-4">🔑</div>
-                        <h2 class="text-lg font-bold text-slate-900 mb-2">Área Administrativa</h2>
-                        <p class="text-sm text-slate-500 mb-6">Painel exclusivo para professores e diretores gerirem turmas, aprovações e avisos.</p>
-                    </div>
-                    <a href="login-professor.html" class="block w-full bg-slate-900 hover:bg-slate-800 text-white font-medium py-2.5 px-4 rounded-xl transition duration-150 text-center">Acesso Restrito</a>
-                </div>
-            </div>
+        <div class="form-group">
+            <label for="serie">Série:</label>
+            <input type="text" id="serie" required>
         </div>
-    </main>
+        <div class="form-group">
+            <label for="nomeResponsavel">Nome do Responsável:</label>
+            <input type="text" id="nomeResponsavel" required>
+        </div>
+        <div class="form-group">
+            <label for="emailResponsavel">E-mail do Responsável:</label>
+            <input type="email" id="emailResponsavel" required>
+        </div>
+        <div class="form-group">
+            <label for="telefoneResponsavel">Telefone do Responsável:</label>
+            <input type="text" id="telefoneResponsavel" required>
+        </div>
+        <button type="submit">Enviar Pré-Cadastro</button>
+    </form>
+    <div id="mensagem"></div>
+</div>
 
-    <!-- Footer -->
-    <footer class="text-center py-6 text-xs text-slate-400 border-t border-slate-200 bg-white">
-        &copy; 2026 Hora de Aprender. Todos os direitos reservados.
-    </footer>
+<script>
+    const API_URL = 'https://horadeaprender.onrender.com';
+
+    document.getElementById('formPreCadastro').addEventListener('submit', async function(e) {
+        e.preventDefault();
+
+        const dados = {
+            NomeAluno: document.getElementById('nomeAluno').value.trim(),
+            Serie: document.getElementById('serie').value.trim(),
+            NomeResponsavel: document.getElementById('nomeResponsavel').value.trim(),
+            EmailResponsavel: document.getElementById('emailResponsavel').value.trim(),
+            TelefoneResponsavel: document.getElementById('telefoneResponsavel').value.trim()
+        };
+
+        const divMensagem = document.getElementById('mensagem');
+        const btnSubmit = this.querySelector('button[type="submit"]');
+        divMensagem.style.color = '#555';
+        divMensagem.textContent = 'A enviar...';
+        btnSubmit.disabled = true;
+
+        try {
+            const resposta = await fetch(`${API_URL}/api/PreCadastros`, {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json'
+                },
+                body: JSON.stringify(dados)
+            });
+
+            if (resposta.ok) {
+                const resultado = await resposta.json();
+                divMensagem.style.color = 'green';
+                divMensagem.textContent = `Pré-cadastro realizado com sucesso! (ID: ${resultado.id})`;
+                document.getElementById('formPreCadastro').reset();
+            } else {
+                divMensagem.style.color = 'red';
+                divMensagem.textContent = `Erro (${resposta.status}): Não foi possível realizar o pré-cadastro.`;
+            }
+        } catch (erro) {
+            console.error("Erro de conexão:", erro);
+            divMensagem.style.color = 'red';
+            divMensagem.textContent = 'Erro de conexão com o servidor. Tente novamente em instantes.';
+        } finally {
+            btnSubmit.disabled = false;
+        }
+    });
+</script>
 
 </body>
 </html>
