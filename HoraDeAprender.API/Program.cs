@@ -90,7 +90,43 @@ using (var scope = app.Services.CreateScope())
 app.UseDefaultFiles();
 app.UseStaticFiles();
 
-// ATIVAR SEMPRE O SWAGGER (agora acessível em /swagger)
+// PROTEÇÃO DO SWAGGER POR CHAVE SECRETA
+app.Use(async (context, next) =>
+{
+    if (context.Request.Path.StartsWithSegments("/swagger"))
+    {
+        var chaveEsperada = builder.Configuration["SwaggerSettings:ChaveAcesso"];
+
+        if (string.IsNullOrWhiteSpace(chaveEsperada))
+        {
+            context.Response.StatusCode = StatusCodes.Status404NotFound;
+            return;
+        }
+
+        var chaveNaUrl = context.Request.Query["chave"].FirstOrDefault();
+        var chaveNoCookie = context.Request.Cookies["SwaggerAuthKey"];
+
+        if (chaveNaUrl == chaveEsperada)
+        {
+            context.Response.Cookies.Append("SwaggerAuthKey", chaveEsperada, new CookieOptions
+            {
+                HttpOnly = true,
+                Secure = true,
+                SameSite = SameSiteMode.Strict,
+                Expires = DateTimeOffset.UtcNow.AddHours(8)
+            });
+        }
+        else if (chaveNoCookie != chaveEsperada)
+        {
+            context.Response.StatusCode = StatusCodes.Status404NotFound;
+            return;
+        }
+    }
+
+    await next();
+});
+
+// ATIVAR SEMPRE O SWAGGER (agora acessível em /swagger com chave)
 app.UseSwagger();
 app.UseSwaggerUI(c =>
 {
