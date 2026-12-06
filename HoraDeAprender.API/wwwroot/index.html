@@ -1,0 +1,68 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Portal Educacional - Hora de Aprender</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+</head>
+<body class="bg-slate-50 min-h-screen flex flex-col justify-between font-sans text-slate-800">
+
+    <!-- Header / Navbar -->
+    <header class="bg-white border-b border-slate-200 py-4 px-6 md:px-12 flex justify-between items-center shadow-sm">
+        
+        <!-- Esquerda: Logo e Botão Sobre Estilizado -->
+        <div class="flex items-center space-x-6">
+            <div class="flex items-center space-x-3">
+                <div class="bg-blue-600 text-white p-2 rounded-lg font-bold text-xl">🎓</div>
+                <span class="text-xl font-bold tracking-tight text-slate-900 hidden sm:inline">Hora de Aprender</span>
+            </div>
+
+            <!-- Botão "Sobre" Estilizado no Canto Superior Esquerdo -->
+            <a href="sobre.html" class="bg-amber-500 hover:bg-amber-600 text-white font-bold px-4 py-2 rounded-xl transition shadow-sm hover:shadow-md transform hover:-translate-y-0.5 text-xs md:text-sm flex items-center space-x-1.5 border border-amber-400">
+                <span>ℹ️</span>
+                <span>Sobre a Escola</span>
+            </a>
+        </div>
+
+        <!-- Direita: Texto informativo -->
+        <div class="text-sm text-slate-500 hidden md:block">Sistema de Gestão Escolar Integrado</div>
+    </header>
+
+    <!-- Main Content -->
+    <main class="flex-grow flex items-center justify-center p-6">
+        <div class="w-full max-w-4xl text-center">
+            <h1 class="text-3xl md:text-4xl font-extrabold text-slate-900 mb-4 tracking-tight">Bem-vindo ao Portal Escolar</h1>
+            <p class="text-slate-600 mb-10 max-w-xl mx-auto text-base">Selecione abaixo o seu perfil de acesso para interagir com o portal de matrículas, relatórios e gestão académica.</p>
+
+            <div class="grid md:grid-cols-2 gap-6 max-w-2xl mx-auto">
+                <!-- Card Pais -->
+                <div class="bg-white p-8 rounded-2xl border border-slate-200 shadow-sm hover:shadow-md transition duration-200 flex flex-col justify-between">
+                    <div>
+                        <div class="w-12 h-12 bg-blue-50 text-blue-600 rounded-xl flex items-center justify-center text-2xl mx-auto mb-4">👨‍👩‍👧</div>
+                        <h2 class="text-lg font-bold text-slate-900 mb-2">Área do Responsável</h2>
+                        <p class="text-sm text-slate-500 mb-6">Aceda à sua conta, consulte relatórios, comunicados ou solicite novas pré-matrículas.</p>
+                    </div>
+                    <a href="login-responsavel.html" class="block w-full bg-blue-600 hover:bg-blue-700 text-white font-medium py-2.5 px-4 rounded-xl transition duration-150 text-center">Aceder Portal Pais</a>
+                </div>
+
+                <!-- Card Professor / Admin -->
+                <div class="bg-white p-8 rounded-2xl border border-slate-200 shadow-sm hover:shadow-md transition duration-200 flex flex-col justify-between">
+                    <div>
+                        <div class="w-12 h-12 bg-amber-50 text-amber-600 rounded-xl flex items-center justify-center text-2xl mx-auto mb-4">🔑</div>
+                        <h2 class="text-lg font-bold text-slate-900 mb-2">Área Administrativa</h2>
+                        <p class="text-sm text-slate-500 mb-6">Painel exclusivo para professores e diretores gerirem turmas, aprovações e avisos.</p>
+                    </div>
+                    <a href="login-professor.html" class="block w-full bg-slate-900 hover:bg-slate-800 text-white font-medium py-2.5 px-4 rounded-xl transition duration-150 text-center">Acesso Restrito</a>
+                </div>
+            </div>
+        </div>
+    </main>
+
+    <!-- Footer -->
+    <footer class="text-center py-6 text-xs text-slate-400 border-t border-slate-200 bg-white">
+        &copy; 2026 Hora de Aprender. Todos os direitos reservados.
+    </footer>
+
+</body>
+</html>

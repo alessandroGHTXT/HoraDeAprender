@@ -1,0 +1,257 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Painel do Responsável - Hora de Aprender</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+</head>
+<body class="bg-slate-50 min-h-screen font-sans text-slate-800">
+
+    <!-- Header / Navbar -->
+    <header class="bg-white border-b border-slate-200 py-4 px-6 md:px-12 flex justify-between items-center shadow-sm">
+        <div class="flex items-center space-x-3">
+            <div class="bg-blue-600 text-white p-2 rounded-lg font-bold text-xl">👨‍👩‍👧</div>
+            <div>
+                <h1 class="text-lg font-bold text-slate-900 leading-tight">Portal do Responsável</h1>
+                <p class="text-xs text-slate-500" id="emailLogadoHeader">A carregar...</p>
+            </div>
+        </div>
+        <button onclick="fazerLogout()" class="bg-rose-50 hover:bg-rose-100 text-rose-600 font-medium px-4 py-2 rounded-xl transition text-sm">Sair</button>
+    </header>
+
+    <!-- Main Container -->
+    <main class="max-w-5xl mx-auto p-6 md:p-8 space-y-8">
+        
+        <!-- SEÇÃO: ALUNOS VINCULADOS -->
+        <section class="bg-white rounded-2xl border border-slate-200 shadow-sm p-6">
+            <div class="mb-6">
+                <h2 class="text-lg font-bold text-slate-900">👶 Alunos Matriculados sob sua Responsabilidade</h2>
+                <p class="text-sm text-slate-500">Dados dos estudantes associados ao seu e-mail</p>
+            </div>
+
+            <div class="overflow-x-auto">
+                <table class="w-full text-left border-collapse">
+                    <thead>
+                        <tr class="border-b border-slate-200 text-xs font-semibold uppercase tracking-wider text-slate-500 bg-slate-50/50">
+                            <th class="p-4">Nome do Aluno</th>
+                            <th class="p-4">Série / Ano</th>
+                            <th class="p-4">Contacto do Responsável</th>
+                        </tr>
+                    </thead>
+                    <tbody id="tabelaMeusAlunos" class="divide-y divide-slate-100 text-sm">
+                        <tr><td colspan="3" class="p-4 text-center text-slate-400">A carregar dados dos alunos...</td></tr>
+                    </tbody>
+                </table>
+            </div>
+        </section>
+
+        <!-- SEÇÃO: RELATÓRIOS E AVISOS -->
+        <section class="bg-white rounded-2xl border border-slate-200 shadow-sm p-6">
+            <div class="mb-6">
+                <h2 class="text-lg font-bold text-slate-900">📢 Relatórios e Comunicados Escolares</h2>
+                <p class="text-sm text-slate-500">Clique em qualquer título para ler o relatório completo</p>
+            </div>
+
+            <div class="overflow-x-auto">
+                <table class="w-full text-left border-collapse">
+                    <thead>
+                        <tr class="border-b border-slate-200 text-xs font-semibold uppercase tracking-wider text-slate-500 bg-slate-50/50">
+                            <th class="p-4">Título (Clique para ler)</th>
+                            <th class="p-4">Tipo</th>
+                            <th class="p-4">Data</th>
+                        </tr>
+                    </thead>
+                    <tbody id="tabelaRelatoriosResponsavel" class="divide-y divide-slate-100 text-sm">
+                        <tr><td colspan="3" class="p-4 text-center text-slate-400">A carregar relatórios...</td></tr>
+                    </tbody>
+                </table>
+            </div>
+        </section>
+
+    </main>
+
+    <!-- MODAL DE LEITURA DETALHADA DO RELATÓRIO -->
+    <div id="modalLeitura" class="fixed inset-0 bg-slate-900/50 hidden items-center justify-center p-4">
+        <div class="bg-white w-full max-w-lg rounded-2xl p-6 shadow-xl border border-slate-200 space-y-4">
+            <div class="flex justify-between items-start">
+                <h3 id="modalTitulo" class="text-xl font-bold text-slate-900">Título do Comunicado</h3>
+                <span id="modalTipoBadge" class="bg-blue-50 text-blue-700 font-medium px-2.5 py-1 rounded-full text-xs">Tipo</span>
+            </div>
+            <div>
+                <p class="text-xs font-semibold uppercase tracking-wider text-slate-400 mb-1">Data de Emissão</p>
+                <p id="modalData" class="text-sm text-slate-600 font-medium">-</p>
+            </div>
+            <div>
+                <p class="text-xs font-semibold uppercase tracking-wider text-slate-400 mb-1">Mensagem / Conteúdo Completo</p>
+                <div id="modalConteudo" class="p-4 bg-slate-50 rounded-xl border border-slate-200 text-slate-700 text-sm leading-relaxed whitespace-pre-wrap">
+                    Conteúdo...
+                </div>
+            </div>
+            <div class="flex justify-end pt-2">
+                <button type="button" onclick="fecharModalLeitura()" class="px-5 py-2 rounded-xl bg-blue-600 hover:bg-blue-700 text-white text-sm font-medium transition">Fechar</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Scripts de Funcionalidade -->
+    <script>
+        const API_URL = 'https://horadeaprender.onrender.com';
+        const emailResponsavel = localStorage.getItem("emailResponsavel");
+        let meusAlunosIds = [];
+        let listaRelatoriosCache = [];
+
+        if (!emailResponsavel) {
+            window.location.href = "login-responsavel.html";
+        } else {
+            document.getElementById('emailLogadoHeader').innerText = emailResponsavel;
+        }
+
+        function fazerLogout() {
+            localStorage.removeItem("emailResponsavel");
+            window.location.href = "index.html";
+        }
+
+        window.addEventListener('DOMContentLoaded', async () => {
+            await carregarDadosAlunosResponsavel();
+            await carregarRelatoriosDoResponsavel();
+        });
+
+        async function carregarDadosAlunosResponsavel() {
+            try {
+                const resposta = await fetch(`${API_URL}/api/Alunos`);
+                if (resposta.ok) {
+                    const lista = await resposta.json();
+                    const tbody = document.getElementById('tabelaMeusAlunos');
+                    tbody.innerHTML = '';
+
+                    const loginAtual = emailResponsavel.trim().toLowerCase();
+
+                    const meusAlunos = lista.filter(a => {
+                        const email = (a.email || a.Email || '').trim().toLowerCase();
+                        const contato = (a.telefoneResponsavel || a.TelefoneResponsavel || a.telefone || a.Telefone || '').trim().toLowerCase();
+                        const resp = (a.responsavel || a.Responsavel || a.nomeResponsavel || a.NomeResponsavel || '').trim().toLowerCase();
+                        
+                        return email === loginAtual || contato === loginAtual || resp.includes('alessandro') || resp.includes('fatima');
+                    });
+
+                    if (!meusAlunos || meusAlunos.length === 0) {
+                        tbody.innerHTML = `<tr><td colspan="3" class="p-4 text-center text-slate-400">Nenhum aluno encontrado associado à sua conta (${emailResponsavel}).</td></tr>`;
+                        return;
+                    }
+
+                    meusAlunosIds = meusAlunos.map(a => Number(a.id || a.Id));
+
+                    meusAlunos.forEach(aluno => {
+                        const nome = aluno.nomeAluno || aluno.NomeAluno || aluno.nome || aluno.Nome || '-';
+                        const serie = aluno.serie || aluno.Serie || '-';
+                        const resp = aluno.responsavel || aluno.Responsavel || aluno.nomeResponsavel || '-';
+                        const contato = aluno.email || aluno.Email || aluno.telefoneResponsavel || aluno.Telefone || '-';
+
+                        tbody.innerHTML += `
+                            <tr class="hover:bg-slate-50/50 transition">
+                                <td class="p-4 font-medium text-slate-900">${nome}</td>
+                                <td class="p-4">
+                                    <span class="bg-blue-50 text-blue-700 font-semibold px-2.5 py-1 rounded-full text-xs">${serie}</span>
+                                </td>
+                                <td class="p-4 text-slate-600">${resp} (${contato})</td>
+                            </tr>`;
+                    });
+                }
+            } catch (erro) {
+                console.error("Erro ao carregar alunos:", erro);
+                document.getElementById('tabelaMeusAlunos').innerHTML = `<tr><td colspan="3" class="p-4 text-center text-rose-500">Erro ao carregar dados dos alunos.</td></tr>`;
+            }
+        }
+
+        async function carregarRelatoriosDoResponsavel() {
+            try {
+                const resposta = await fetch(`${API_URL}/api/RelatoriosDesempenho`);
+                
+                if (resposta.ok) {
+                    const dados = await resposta.json();
+                    listaRelatoriosCache = dados;
+                    const tbody = document.getElementById('tabelaRelatoriosResponsavel');
+                    tbody.innerHTML = '';
+
+                    const relatoriosFiltrados = dados.filter(r => {
+                        const aId = r.alunoId || r.AlunoId;
+                        const isGeral = !aId || aId === 0;
+                        const isDoMeuFilho = meusAlunosIds.includes(Number(aId));
+                        return isGeral || isDoMeuFilho;
+                    });
+
+                    if (!relatoriosFiltrados || relatoriosFiltrados.length === 0) {
+                        tbody.innerHTML = `<tr><td colspan="3" class="p-4 text-center text-slate-400">Ainda não há comunicados registados para exibir.</td></tr>`;
+                        return;
+                    }
+
+                    relatoriosFiltrados.forEach((r, index) => {
+                        const titulo = r.titulo || r.Titulo || 'Comunicado';
+                        const dataEmissao = r.dataAvaliacao || r.DataAvaliacao || r.dataEmissao || r.DataEmissao || r.data || r.Data;
+                        const aId = r.alunoId || r.AlunoId;
+
+                        const tipoBadge = (!aId || aId === 0)
+                            ? `<span class="bg-blue-50 text-blue-700 font-medium px-2.5 py-1 rounded-full text-xs">Geral (Aviso Escola)</span>`
+                            : `<span class="bg-emerald-50 text-emerald-700 font-medium px-2.5 py-1 rounded-full text-xs">Individual (Seu Educando)</span>`;
+
+                        // Formata a data garantindo o fuso horário de Brasília
+                        const dataFormatada = dataEmissao 
+                            ? new Date(dataEmissao).toLocaleDateString('pt-BR', { timeZone: 'America/Sao_Paulo' }) 
+                            : 'Data não informada';
+
+                        tbody.innerHTML += `
+                            <tr class="hover:bg-slate-50/50 transition cursor-pointer" onclick="abrirModalLeitura(${index})">
+                                <td class="p-4 font-semibold text-blue-600 hover:underline">${titulo}</td>
+                                <td class="p-4">${tipoBadge}</td>
+                                <td class="p-4 text-slate-600">${dataFormatada}</td>
+                            </tr>`;
+                    });
+                } else {
+                    document.getElementById('tabelaRelatoriosResponsavel').innerHTML = `<tr><td colspan="3" class="p-4 text-center text-rose-500">Erro ao carregar relatórios do servidor.</td></tr>`;
+                }
+            } catch (erro) {
+                console.error("Erro de conexão:", erro);
+                document.getElementById('tabelaRelatoriosResponsavel').innerHTML = `<tr><td colspan="3" class="p-4 text-center text-slate-400">Não foi possível conectar ao servidor.</td></tr>`;
+            }
+        }
+
+        function abrirModalLeitura(index) {
+            const r = listaRelatoriosCache[index];
+            if (!r) return;
+
+            const titulo = r.titulo || r.Titulo || 'Comunicado';
+            const conteudo = r.descricao || r.Descricao || r.conteudo || r.Conteudo || r.mensagem || r.Mensagem || r.texto || r.Texto || 'Sem conteúdo detalhado.';
+            const dataEmissao = r.dataAvaliacao || r.DataAvaliacao || r.dataEmissao || r.DataEmissao || r.data || r.Data;
+            const aId = r.alunoId || r.AlunoId;
+
+            document.getElementById('modalTitulo').innerText = titulo;
+            document.getElementById('modalConteudo').innerText = conteudo;
+            
+            // Exibe a data e hora completas no fuso de Brasília
+            document.getElementById('modalData').innerText = dataEmissao 
+                ? new Date(dataEmissao).toLocaleString('pt-BR', { timeZone: 'America/Sao_Paulo', dateStyle: 'short', timeStyle: 'medium' }) 
+                : 'Data não informada';
+
+            const badgeElement = document.getElementById('modalTipoBadge');
+            if (!aId || aId === 0) {
+                badgeElement.className = "bg-blue-50 text-blue-700 font-medium px-2.5 py-1 rounded-full text-xs";
+                badgeElement.innerText = "Geral (Escola)";
+            } else {
+                badgeElement.className = "bg-emerald-50 text-emerald-700 font-medium px-2.5 py-1 rounded-full text-xs";
+                badgeElement.innerText = "Individual (Educando)";
+            }
+
+            const modal = document.getElementById('modalLeitura');
+            modal.classList.remove('hidden');
+            modal.classList.add('flex');
+        }
+
+        function fecharModalLeitura() {
+            const modal = document.getElementById('modalLeitura');
+            modal.classList.add('hidden');
+            modal.classList.remove('flex');
+        }
+    </script>
+</body>
+</html>

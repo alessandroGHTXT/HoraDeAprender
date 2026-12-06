@@ -1,0 +1,69 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Recuperar Senha - Hora de Aprender</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+</head>
+<body class="bg-slate-100 min-h-screen flex items-center justify-center p-4">
+    <div class="bg-white w-full max-w-md rounded-2xl shadow-lg p-8 text-center">
+        <div class="mx-auto mb-4 flex h-12 w-12 items-center justify-center rounded-full bg-blue-100 text-blue-700">
+            <svg xmlns="http://www.w3.org/2000/svg" class="h-6 w-6" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M18.364 5.636l-3.536 3.536m0 5.656l3.536 3.536M9.172 9.172L5.636 5.636m3.536 9.192l-3.536 3.536M21 12a9 9 0 11-18 0 9 9 0 0118 0zm-5 0a4 4 0 11-8 0 4 4 0 018 0z" />
+            </svg>
+        </div>
+
+        <h1 class="text-2xl font-bold text-slate-800 mb-2">Esqueceu sua senha?</h1>
+        <p class="text-slate-600 text-sm leading-relaxed mb-6">
+            Por segurança, a redefinição de senha dos responsáveis é realizada exclusivamente pela nossa equipe de suporte técnico.
+        </p>
+
+        <div class="bg-slate-50 border border-slate-200 rounded-xl p-4 mb-6 text-left">
+            <p class="text-xs font-semibold uppercase tracking-wider text-slate-500 mb-2">Como solicitar uma nova senha</p>
+            <ul class="text-sm text-slate-700 space-y-2">
+                <li><strong>1.</strong> Entre em contato com o suporte informando seu <strong>nome completo</strong> e o <strong>e-mail cadastrado</strong>.</li>
+                <li><strong>2.</strong> Nossa equipe definirá uma senha temporária e enviará para você.</li>
+            </ul>
+        </div>
+
+        <!-- Botão opcional para WhatsApp ou E-mail do suporte -->
+        <a href="https://wa.me/5521980897662?text=Ol%C3%A1%2C%20preciso%20redefinir%20minha%20senha%20no%20portal%20Hora%20de%20Aprender." 
+           target="_blank"
+           class="block w-full bg-blue-700 hover:bg-blue-800 text-white font-semibold py-3 px-4 rounded-lg transition mb-4">
+            Falar com o Suporte
+        </a>
+
+        <a href="index.html" class="text-sm text-blue-700 hover:underline font-medium">
+            Voltar para o Login
+        </a>
+    </div>
+
+    <script>
+        const API_URL = 'https://horadeaprender.onrender.com';
+
+        async function enviarPedidoRecuperacao(e) {
+            e.preventDefault();
+            const email = document.getElementById('emailRecuperacao').value.trim();
+
+            try {
+                const resposta = await fetch(`${API_URL}/api/Autenticacao/esqueci-senha`, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ email })
+                });
+
+                if (resposta.ok) {
+                    alert("Se o e-mail estiver registado, receberá as instruções em breve.");
+                    window.location.href = "redefinir-senha.html"; // Redireciona para a tela de digitar o token e nova senha
+                } else {
+                    alert("Erro ao processar o pedido.");
+                }
+            } catch (erro) {
+                console.error("Erro:", erro);
+                alert("Erro de conexão com o servidor.");
+            }
+        }
+    </script>
+</body>
+</html>

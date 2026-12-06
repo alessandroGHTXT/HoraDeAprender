@@ -1,0 +1,178 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Área do Responsável - Hora de Aprender</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+</head>
+<body class="bg-slate-50 min-h-screen flex items-center justify-center p-6 font-sans text-slate-800">
+
+    <div class="bg-white w-full max-w-md p-8 rounded-2xl border border-slate-200 shadow-sm">
+        <div class="text-center mb-6">
+            <span class="text-3xl">👨‍👩‍👧</span>
+            <h1 class="text-xl font-bold text-slate-900 mt-2">Portal do Responsável</h1>
+            <p class="text-sm text-slate-500">Aceda à sua conta escolar ou solicite vaga</p>
+        </div>
+
+        <!-- Abas -->
+        <div class="flex border-b border-slate-200 mb-6">
+            <button onclick="mudarAba('login')" id="tabLogin" class="flex-1 pb-3 text-sm font-semibold text-blue-600 border-b-2 border-blue-600 transition">Entrar</button>
+            <button onclick="mudarAba('registro')" id="tabRegistro" class="flex-1 pb-3 text-sm font-semibold text-slate-400 border-b-2 border-transparent transition">Criar Conta</button>
+        </div>
+
+        <!-- Secção de Login -->
+        <div id="secao-login" class="space-y-4">
+            <form onsubmit="fazerLoginResponsavel(event)" class="space-y-4">
+                <div>
+                    <label class="block text-xs font-semibold uppercase tracking-wider text-slate-600 mb-1">E-mail</label>
+                    <input type="email" id="loginEmail" required class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 focus:outline-none focus:ring-2 focus:ring-blue-600 focus:border-transparent text-sm" placeholder="exemplo@email.com">
+                </div>
+                <div>
+                    <label class="block text-xs font-semibold uppercase tracking-wider text-slate-600 mb-1">Palavra-passe</label>
+                    <input type="password" id="loginSenha" required class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 focus:outline-none focus:ring-2 focus:ring-blue-600 focus:border-transparent text-sm" placeholder="••••••••">
+                </div>
+                <!-- Link de Recuperação de Senha alinhado à direita -->
+                <div class="flex justify-end">
+                    <a href="esqueci-senha.html" class="text-xs text-blue-600 hover:underline font-medium">Esqueceu a senha?</a>
+                </div>
+                <button type="submit" id="btnEntrar" class="w-full bg-blue-600 hover:bg-blue-700 text-white font-medium py-2.5 rounded-xl transition text-sm">Entrar na Conta</button>
+            </form>
+        </div>
+
+        <!-- Secção de Registo -->
+        <div id="secao-registro" class="space-y-4 hidden">
+            <form onsubmit="fazerRegistroResponsavel(event)" class="space-y-4">
+                <div>
+                    <label class="block text-xs font-semibold uppercase tracking-wider text-slate-600 mb-1">Nome Completo</label>
+                    <input type="text" id="regNome" required class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 focus:outline-none focus:ring-2 focus:ring-blue-600 focus:border-transparent text-sm" placeholder="Seu nome">
+                </div>
+                <div>
+                    <label class="block text-xs font-semibold uppercase tracking-wider text-slate-600 mb-1">E-mail</label>
+                    <input type="email" id="regEmail" required class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 focus:outline-none focus:ring-2 focus:ring-blue-600 focus:border-transparent text-sm" placeholder="seu@email.com">
+                </div>
+                <div>
+                    <label class="block text-xs font-semibold uppercase tracking-wider text-slate-600 mb-1">Palavra-passe</label>
+                    <input type="password" id="regSenha" required class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 focus:outline-none focus:ring-2 focus:ring-blue-600 focus:border-transparent text-sm" placeholder="••••••••">
+                </div>
+                <button type="submit" id="btnRegistrar" class="w-full bg-slate-900 hover:bg-slate-800 text-white font-medium py-2.5 rounded-xl transition text-sm">Registar Conta</button>
+            </form>
+        </div>
+
+        <div class="relative flex py-5 items-center">
+            <div class="flex-grow border-t border-slate-200"></div>
+            <span class="flex-shrink mx-4 text-xs text-slate-400 uppercase">ou</span>
+            <div class="flex-grow border-t border-slate-200"></div>
+        </div>
+
+        <!-- Botão Pré-Matrícula Direta -->
+        <a href="pre-cadastro.html" class="block text-center w-full bg-emerald-600 hover:bg-emerald-700 text-white font-medium py-2.5 rounded-xl transition text-sm mb-4">📝 Fazer Pré-Matrícula / Vaga</a>
+
+        <a href="index.html" class="block text-center text-xs text-slate-500 hover:text-slate-800 transition">← Voltar ao portal principal</a>
+    </div>
+
+    <script>
+        const API_URL = 'https://horadeaprender.onrender.com/api/Autenticacao';
+
+        function mudarAba(tipo) {
+            const btnLogin = document.getElementById('tabLogin');
+            const btnRegistro = document.getElementById('tabRegistro');
+            const secLogin = document.getElementById('secao-login');
+            const secRegistro = document.getElementById('secao-registro');
+
+            if (tipo === 'login') {
+                btnLogin.className = "flex-1 pb-3 text-sm font-semibold text-blue-600 border-b-2 border-blue-600 transition";
+                btnRegistro.className = "flex-1 pb-3 text-sm font-semibold text-slate-400 border-b-2 border-transparent transition";
+                secLogin.classList.remove('hidden');
+                secRegistro.classList.add('hidden');
+            } else {
+                btnRegistro.className = "flex-1 pb-3 text-sm font-semibold text-blue-600 border-b-2 border-blue-600 transition";
+                btnLogin.className = "flex-1 pb-3 text-sm font-semibold text-slate-400 border-b-2 border-transparent transition";
+                secRegistro.classList.remove('hidden');
+                secLogin.classList.add('hidden');
+            }
+        }
+
+        async function fazerLoginResponsavel(e) {
+            e.preventDefault();
+            const email = document.getElementById('loginEmail').value.trim();
+            const senha = document.getElementById('loginSenha').value;
+            const btnEntrar = document.getElementById('btnEntrar');
+
+            btnEntrar.disabled = true;
+            btnEntrar.textContent = 'Entrando...';
+
+            try {
+                const response = await fetch(`${API_URL}/login`, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ email, senha })
+                });
+
+                const data = await response.json();
+
+                if (!response.ok) {
+                    alert(data.mensagem || 'E-mail ou senha inválidos.');
+                    return;
+                }
+
+                localStorage.setItem('emailResponsavel', data.usuario.email);
+                localStorage.setItem('usuarioLogado', JSON.stringify(data.usuario));
+
+                alert(`Sessão iniciada com sucesso para ${data.usuario.email}!`);
+                window.location.href = 'dashboard-responsavel.html';
+            } catch (error) {
+                console.error('Erro no login:', error);
+                alert('Não foi possível conectar ao servidor. Tente novamente.');
+            } finally {
+                btnEntrar.disabled = false;
+                btnEntrar.textContent = 'Entrar na Conta';
+            }
+        }
+
+        async function fazerRegistroResponsavel(e) {
+            e.preventDefault();
+            const nome = document.getElementById('regNome').value.trim();
+            const email = document.getElementById('regEmail').value.trim();
+            const senha = document.getElementById('regSenha').value;
+            const btnRegistrar = document.getElementById('btnRegistrar');
+
+            btnRegistrar.disabled = true;
+            btnRegistrar.textContent = 'Registando...';
+
+            try {
+                const response = await fetch(`${API_URL}/registrar`, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({
+                        email,
+                        senha,
+                        perfil: 'Responsavel'
+                    })
+                });
+
+                const data = await response.json();
+
+                if (!response.ok) {
+                    alert(data.mensagem || 'Não foi possível criar a conta.');
+                    return;
+                }
+
+                localStorage.setItem('nomeResponsavel', nome);
+                alert(`Conta criada com sucesso para ${nome}! Pode agora iniciar sessão.`);
+                document.getElementById('loginEmail').value = email;
+                document.getElementById('regNome').value = '';
+                document.getElementById('regEmail').value = '';
+                document.getElementById('regSenha').value = '';
+                mudarAba('login');
+            } catch (error) {
+                console.error('Erro no registo:', error);
+                alert('Não foi possível conectar ao servidor. Tente novamente.');
+            } finally {
+                btnRegistrar.disabled = false;
+                btnRegistrar.textContent = 'Registar Conta';
+            }
+        }
+    </script>
+</body>
+</html>

@@ -86,12 +86,16 @@ using (var scope = app.Services.CreateScope())
     db.Database.EnsureCreated();
 }
 
-// ATIVAR SEMPRE O SWAGGER (mesmo em Release/Produção)
+// Servir index.html e arquivos estáticos da pasta wwwroot na raiz (/)
+app.UseDefaultFiles();
+app.UseStaticFiles();
+
+// ATIVAR SEMPRE O SWAGGER (agora acessível em /swagger)
 app.UseSwagger();
 app.UseSwaggerUI(c =>
 {
     c.SwaggerEndpoint("/swagger/v1/swagger.json", "HoraDeAprender.API v1");
-    c.RoutePrefix = string.Empty; // Faz o Swagger abrir na raiz
+    c.RoutePrefix = "swagger";
 });
 
 // 2. ATIVAR MIDDLEWARE DE CORS (Deve vir ANTES de Authentication e Authorization)

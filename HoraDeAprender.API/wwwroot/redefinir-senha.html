@@ -1,0 +1,59 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <title>Redefinir Senha - Hora de Aprender</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+</head>
+<body class="bg-slate-50 min-h-screen flex items-center justify-center p-4">
+    <div class="bg-white w-full max-w-md rounded-2xl p-8 shadow-xl border border-slate-200">
+        <h2 class="text-xl font-bold text-slate-900 mb-2">Nova Senha</h2>
+        <p class="text-xs text-slate-500 mb-6">Insira o código enviado e a sua nova palavra-passe.</p>
+        
+        <form id="formRedefinir" onsubmit="redefinirSenhaFinal(event)" class="space-y-4">
+            <div>
+                <label class="block text-xs font-semibold uppercase tracking-wider text-slate-600 mb-1">E-mail</label>
+                <input type="email" id="emailUser" required class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm" placeholder="exemplo@gmail.com">
+            </div>
+            <div>
+                <label class="block text-xs font-semibold uppercase tracking-wider text-slate-600 mb-1">Código de Verificação</label>
+                <input type="text" id="codigoToken" required class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm" placeholder="123456">
+            </div>
+            <div>
+                <label class="block text-xs font-semibold uppercase tracking-wider text-slate-600 mb-1">Nova Senha</label>
+                <input type="password" id="novaSenha" required class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm" placeholder="********">
+            </div>
+            <button type="submit" class="w-full py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-sm font-medium transition">Atualizar Senha</button>
+        </form>
+    </div>
+
+    <script>
+        const API_URL = 'https://horadeaprender.onrender.com';
+
+        async function redefinirSenhaFinal(e) {
+            e.preventDefault();
+            const email = document.getElementById('emailUser').value.trim();
+            const tokenOuCodigo = document.getElementById('codigoToken').value.trim();
+            const novaSenha = document.getElementById('novaSenha').value.trim();
+
+            try {
+                const resposta = await fetch(`${API_URL}/api/Autenticacao/redefinir-senha`, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ email, tokenOuCodigo, novaSenha })
+                });
+
+                if (resposta.ok) {
+                    alert("Senha alterada com sucesso! Faça login com a nova senha.");
+                    window.location.href = "login-professor.html"; // ou login do responsável
+                } else {
+                    alert("Código inválido ou expirado.");
+                }
+            } catch (erro) {
+                console.error("Erro:", erro);
+                alert("Erro de conexão.");
+            }
+        }
+    </script>
+</body>
+</html>

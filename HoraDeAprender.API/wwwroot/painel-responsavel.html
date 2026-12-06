@@ -1,0 +1,90 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Login Professor - Hora de Aprender</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+</head>
+<body class="bg-slate-50 min-h-screen flex items-center justify-center p-6 font-sans text-slate-800">
+
+    <div class="bg-white w-full max-w-sm p-8 rounded-2xl border border-slate-200 shadow-sm border-t-6 border-t-amber-500">
+        <div class="text-center mb-6">
+            <span class="text-3xl">🔑</span>
+            <h1 class="text-xl font-bold text-slate-900 mt-2">Área do Professor</h1>
+            <p class="text-sm text-slate-500">Acesso restrito à administração</p>
+        </div>
+
+        <form id="formLogin" onsubmit="fazerLogin(event)" class="space-y-4">
+            <div>
+                <label class="block text-xs font-semibold uppercase tracking-wider text-slate-600 mb-1">E-mail</label>
+                <input type="text" id="usuario" required class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 focus:outline-none focus:ring-2 focus:ring-blue-600 text-sm" placeholder="professor@escola.com">
+            </div>
+
+            <div>
+                <label class="block text-xs font-semibold uppercase tracking-wider text-slate-600 mb-1">Senha</label>
+                <input type="password" id="senha" required class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 focus:outline-none focus:ring-2 focus:ring-blue-600 text-sm" placeholder="••••••••">
+            </div>
+
+            <!-- Link de Recuperação de Senha alinhado à direita -->
+            <div class="flex justify-end">
+                <a href="esqueci-senha.html" class="text-xs text-blue-600 hover:underline font-medium">Esqueceu a senha?</a>
+            </div>
+
+            <button type="submit" id="btnEntrar" class="w-full py-2.5 rounded-xl bg-blue-600 hover:bg-blue-700 text-white text-sm font-medium transition">Entrar</button>
+        </form>
+
+        <a href="index.html" class="block text-center text-xs text-slate-500 hover:text-slate-800 transition mt-6">← Voltar ao portal principal</a>
+    </div>
+
+    <script>
+        const API_LOGIN_URL = 'https://horadeaprender.onrender.com/api/Autenticacao/login';
+
+        async function fazerLogin(e) {
+            e.preventDefault();
+            const email = document.getElementById('usuario').value.trim();
+            const senha = document.getElementById('senha').value;
+            const btnEntrar = document.getElementById('btnEntrar');
+
+            if (!email.includes('@')) {
+                alert('Informe o e-mail cadastrado do professor.');
+                return;
+            }
+
+            btnEntrar.disabled = true;
+            btnEntrar.textContent = 'Entrando...';
+
+            try {
+                const response = await fetch(API_LOGIN_URL, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ email, senha })
+                });
+
+                const data = await response.json();
+
+                if (!response.ok) {
+                    alert(data.mensagem || 'E-mail ou senha incorretos!');
+                    return;
+                }
+
+                const perfil = (data.usuario?.perfil || '').toLowerCase();
+                if (perfil !== 'professor' && perfil !== 'admin') {
+                    alert('Esta área é exclusiva para professores e administração.');
+                    return;
+                }
+
+                localStorage.setItem('adminLogado', 'true');
+                localStorage.setItem('usuarioLogado', JSON.stringify(data.usuario));
+                window.location.href = 'dashboard-professor.html';
+            } catch (error) {
+                console.error('Erro ao fazer login:', error);
+                alert('Não foi possível conectar ao servidor. Tente novamente.');
+            } finally {
+                btnEntrar.disabled = false;
+                btnEntrar.textContent = 'Entrar';
+            }
+        }
+    </script>
+</body>
+</html>

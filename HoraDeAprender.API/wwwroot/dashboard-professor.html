@@ -1,0 +1,637 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Painel do Professor - Hora de Aprender</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+</head>
+<body class="bg-slate-50 min-h-screen font-sans text-slate-800">
+
+    <!-- Header / Navbar -->
+    <header class="bg-white border-b border-slate-200 py-4 px-6 md:px-12 flex justify-between items-center shadow-sm">
+        <div class="flex items-center space-x-3">
+            <div class="bg-emerald-600 text-white p-2 rounded-lg font-bold text-xl">🎓</div>
+            <div>
+                <h1 class="text-lg font-bold text-slate-900 leading-tight">Painel Administrativo</h1>
+                <p class="text-xs text-slate-500">Gestão Escolar e Pedagógica</p>
+            </div>
+        </div>
+        <button onclick="fazerLogout()" class="bg-rose-50 hover:bg-rose-100 text-rose-600 font-medium px-4 py-2 rounded-xl transition text-sm">Sair</button>
+    </header>
+
+    <!-- Main Container -->
+    <main class="max-w-6xl mx-auto p-6 md:p-8 space-y-8">
+        
+        <!-- SEÇÃO: SOLICITAÇÕES DE PRÉ-CADASTRO -->
+        <section class="bg-white rounded-2xl border border-slate-200 shadow-sm p-6">
+            <div class="mb-6">
+                <h2 class="text-lg font-bold text-slate-900">📌 Solicitações de Pré-Cadastro</h2>
+                <p class="text-sm text-slate-500">Avalie e aprove novas solicitações de vagas enviadas pelos responsáveis</p>
+            </div>
+
+            <div class="overflow-x-auto">
+                <table class="w-full text-left border-collapse">
+                    <thead>
+                        <tr class="border-b border-slate-200 text-xs font-semibold uppercase tracking-wider text-slate-500 bg-slate-50/50">
+                            <th class="p-4">Nome do Aluno</th>
+                            <th class="p-4">Série</th>
+                            <th class="p-4">Responsável</th>
+                            <th class="p-4">E-mail</th>
+                            <th class="p-4">Telefone</th>
+                            <th class="p-4 text-right">Ações</th>
+                        </tr>
+                    </thead>
+                    <tbody id="tabelaPreCadastros" class="divide-y divide-slate-100 text-sm">
+                        <tr><td colspan="6" class="p-4 text-center text-slate-400">A carregar pré-cadastros...</td></tr>
+                    </tbody>
+                </table>
+            </div>
+        </section>
+
+        <!-- SEÇÃO: ALUNOS EFETIVADOS -->
+        <section class="bg-white rounded-2xl border border-slate-200 shadow-sm p-6">
+            <div class="flex justify-between items-center mb-6">
+                <div>
+                    <h2 class="text-lg font-bold text-slate-900">🎓 Alunos Efetivados</h2>
+                    <p class="text-sm text-slate-500">Lista completa organizada por série e ordem alfabética</p>
+                </div>
+                <button onclick="abrirModalNovoAluno()" class="bg-blue-600 hover:bg-blue-700 text-white font-medium px-4 py-2 rounded-xl transition text-sm shadow-sm">+ Novo Aluno Direto</button>
+            </div>
+
+            <div class="overflow-x-auto">
+                <table class="w-full text-left border-collapse">
+                    <thead>
+                        <tr class="border-b border-slate-200 text-xs font-semibold uppercase tracking-wider text-slate-500 bg-slate-50/50">
+                            <th class="p-4">ID</th>
+                            <th class="p-4">Nome do Aluno</th>
+                            <th class="p-4">Série</th>
+                            <th class="p-4">Responsável</th>
+                            <th class="p-4">Contacto</th>
+                            <th class="p-4 text-right">Ações</th>
+                        </tr>
+                    </thead>
+                    <tbody id="tabelaAlunos" class="divide-y divide-slate-100 text-sm">
+                        <tr><td colspan="6" class="p-4 text-center text-slate-400">A carregar alunos...</td></tr>
+                    </tbody>
+                </table>
+            </div>
+        </section>
+
+        <!-- SEÇÃO: RELATÓRIOS E COMUNICADOS -->
+        <section class="bg-white rounded-2xl border border-slate-200 shadow-sm p-6">
+            <div class="flex justify-between items-center mb-6">
+                <div>
+                    <h2 class="text-lg font-bold text-slate-900">📢 Relatórios e Comunicados</h2>
+                    <p class="text-sm text-slate-500">Clique em qualquer título para ver o conteúdo completo</p>
+                </div>
+                <button onclick="abrirModalRelatorio()" class="bg-emerald-600 hover:bg-emerald-700 text-white font-medium px-4 py-2 rounded-xl transition text-sm shadow-sm">+ Novo Relatório / Aviso</button>
+            </div>
+
+            <div class="overflow-x-auto">
+                <table class="w-full text-left border-collapse">
+                    <thead>
+                        <tr class="border-b border-slate-200 text-xs font-semibold uppercase tracking-wider text-slate-500 bg-slate-50/50">
+                            <th class="p-4">Título (Clique para ler)</th>
+                            <th class="p-4">Destinatário</th>
+                            <th class="p-4">Data</th>
+                            <th class="p-4 text-right">Ações</th>
+                        </tr>
+                    </thead>
+                    <tbody id="tabelaRelatorios" class="divide-y divide-slate-100 text-sm">
+                        <tr><td colspan="4" class="p-4 text-center text-slate-400">A carregar relatórios...</td></tr>
+                    </tbody>
+                </table>
+            </div>
+        </section>
+
+    </main>
+
+    <!-- MODAL DE LEITURA DO RELATÓRIO -->
+    <div id="modalLeitura" class="fixed inset-0 bg-slate-900/50 hidden items-center justify-center p-4">
+        <div class="bg-white w-full max-w-lg rounded-2xl p-6 shadow-xl border border-slate-200 space-y-4">
+            <div class="flex justify-between items-start">
+                <h3 id="modalTitulo" class="text-xl font-bold text-slate-900">Título</h3>
+                <span id="modalTipoBadge" class="bg-blue-50 text-blue-700 font-medium px-2.5 py-1 rounded-full text-xs">Tipo</span>
+            </div>
+            <div>
+                <p class="text-xs font-semibold uppercase tracking-wider text-slate-400 mb-1">Data de Emissão</p>
+                <p id="modalData" class="text-sm text-slate-600 font-medium">-</p>
+            </div>
+            <div>
+                <p class="text-xs font-semibold uppercase tracking-wider text-slate-400 mb-1">Conteúdo / Descrição Completa</p>
+                <div id="modalConteudo" class="p-4 bg-slate-50 rounded-xl border border-slate-200 text-slate-700 text-sm leading-relaxed whitespace-pre-wrap">
+                    Conteúdo...
+                </div>
+            </div>
+            <div class="flex justify-end pt-2">
+                <button type="button" onclick="fecharModalLeitura()" class="px-5 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-sm font-medium transition">Fechar</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- MODAL PARA REGISTAR NOVO ALUNO DIRETO -->
+    <div id="modalNovoAluno" class="fixed inset-0 bg-slate-900/50 hidden items-center justify-center p-4">
+        <div class="bg-white w-full max-w-md rounded-2xl p-6 shadow-xl border border-slate-200">
+            <h3 class="text-lg font-bold text-slate-900 mb-4">Registar Novo Aluno Direto</h3>
+            <form id="formNovoAlunoModal" onsubmit="salvarNovoAlunoDireto(event)" class="space-y-4">
+                <div>
+                    <label class="block text-xs font-semibold uppercase tracking-wider text-slate-600 mb-1">Nome do Aluno</label>
+                    <input type="text" id="novoNomeAluno" required class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 focus:outline-none focus:ring-2 focus:ring-blue-600 text-sm" placeholder="Ex: Lucas Silva">
+                </div>
+                <div>
+                    <label class="block text-xs font-semibold uppercase tracking-wider text-slate-600 mb-1">Série / Ano</label>
+                    <input type="text" id="novoSerie" required class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 focus:outline-none focus:ring-2 focus:ring-blue-600 text-sm" placeholder="Ex: 5 ano">
+                </div>
+                <div>
+                    <label class="block text-xs font-semibold uppercase tracking-wider text-slate-600 mb-1">Nome do Responsável</label>
+                    <input type="text" id="novoResponsavel" required class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 focus:outline-none focus:ring-2 focus:ring-blue-600 text-sm" placeholder="Ex: Fatima">
+                </div>
+                <div>
+                    <label class="block text-xs font-semibold uppercase tracking-wider text-slate-600 mb-1">E-mail do Responsável</label>
+                    <input type="email" id="novoEmail" required class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 focus:outline-none focus:ring-2 focus:ring-blue-600 text-sm" placeholder="exemplo@gmail.com">
+                </div>
+                <div>
+                    <label class="block text-xs font-semibold uppercase tracking-wider text-slate-600 mb-1">Telefone / Contacto</label>
+                    <input type="text" id="novoTelefone" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 focus:outline-none focus:ring-2 focus:ring-blue-600 text-sm" placeholder="(00) 00000-0000">
+                </div>
+                <div class="flex justify-end space-x-3 pt-2">
+                    <button type="button" onclick="fecharModalNovoAluno()" class="px-4 py-2 rounded-xl border border-slate-300 text-slate-600 text-sm font-medium hover:bg-slate-50">Cancelar</button>
+                    <button type="submit" class="px-4 py-2 rounded-xl bg-blue-600 hover:bg-blue-700 text-white text-sm font-medium">Matricular</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- MODAL PARA CRIAR RELATÓRIO -->
+    <div id="modalRelatorio" class="fixed inset-0 bg-slate-900/50 hidden items-center justify-center p-4">
+        <div class="bg-white w-full max-w-md rounded-2xl p-6 shadow-xl border border-slate-200">
+            <h3 class="text-lg font-bold text-slate-900 mb-4">Novo Relatório / Comunicado</h3>
+            <form id="formRelatorioModal" onsubmit="salvarRelatorio(event)" class="space-y-4">
+                <div>
+                    <label class="block text-xs font-semibold uppercase tracking-wider text-slate-600 mb-1">Título</label>
+                    <input type="text" id="relTitulo" required class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 focus:outline-none focus:ring-2 focus:ring-emerald-600 text-sm" placeholder="Ex: Reunião de Pais">
+                </div>
+                <div>
+                    <label class="block text-xs font-semibold uppercase tracking-wider text-slate-600 mb-1">Conteúdo / Descrição</label>
+                    <textarea id="relConteudo" rows="3" required class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 focus:outline-none focus:ring-2 focus:ring-emerald-600 text-sm" placeholder="Detalhes do aviso..."></textarea>
+                </div>
+                <div>
+                    <label class="block text-xs font-semibold uppercase tracking-wider text-slate-600 mb-1">Destinatário (Aluno)</label>
+                    <select id="relAlunoId" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 focus:outline-none focus:ring-2 focus:ring-emerald-600 text-sm bg-white">
+                        <option value="">📢 Geral (Para todos os alunos / Escola)</option>
+                    </select>
+                </div>
+                <div class="flex justify-end space-x-3 pt-2">
+                    <button type="button" onclick="fecharModalRelatorio()" class="px-4 py-2 rounded-xl border border-slate-300 text-slate-600 text-sm font-medium hover:bg-slate-50">Cancelar</button>
+                    <button type="submit" class="px-4 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-sm font-medium">Publicar</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- Scripts de Lógica -->
+    <script>
+        const API_URL = 'https://horadeaprender.onrender.com';
+        let listaRelatoriosCache = [];
+
+        if (localStorage.getItem("adminLogado") !== "true") {
+            window.location.href = "login-professor.html";
+        }
+
+        function fazerLogout() {
+            localStorage.removeItem("adminLogado");
+            window.location.href = "index.html";
+        }
+
+        window.addEventListener('DOMContentLoaded', () => {
+            carregarPreCadastros();
+            carregarAlunos();
+            carregarRelatorios();
+        });
+
+        async function carregarPreCadastros() {
+            const tbody = document.getElementById('tabelaPreCadastros');
+            try {
+                const resposta = await fetch(`${API_URL}/api/PreCadastros`);
+                if (resposta.ok) {
+                    const lista = await resposta.json();
+                    tbody.innerHTML = '';
+
+                    if (!lista || lista.length === 0) {
+                        tbody.innerHTML = `<tr><td colspan="6" class="p-4 text-center text-slate-400">Nenhuma solicitação de pré-cadastro pendente.</td></tr>`;
+                        return;
+                    }
+
+                    lista.forEach(p => {
+                        const id = p.id || p.Id;
+                        const nome = p.nomeAluno || p.NomeAluno || p.nome || p.Nome || '-';
+                        const serie = p.serie || p.Serie || '-';
+                        
+                        // Mapeia rigorosamente todas as variações possíveis para responsável, e-mail e telefone
+                        const resp = p.responsavel || p.Responsavel || p.nomeResponsavel || p.NomeResponsavel || '-';
+                        const email = p.email || p.Email || p.emailResponsavel || p.EmailResponsavel || '-';
+                        const tel = p.telefone || p.Telefone || p.telefoneResponsavel || p.TelefoneResponsavel || '-';
+
+                        tbody.innerHTML += `
+                            <tr class="hover:bg-slate-50/50 transition">
+                                <td class="p-4 font-medium text-slate-900">${nome}</td>
+                                <td class="p-4"><span class="bg-blue-50 text-blue-700 font-semibold px-2.5 py-1 rounded-full text-xs">${serie}</span></td>
+                                <td class="p-4 text-slate-600">${resp}</td>
+                                <td class="p-4 text-slate-600">${email}</td>
+                                <td class="p-4 text-slate-600">${tel}</td>
+                                <td class="p-4 text-right space-x-2">
+                                    <button class="bg-emerald-50 hover:bg-emerald-100 text-emerald-700 font-medium px-3 py-1.5 rounded-lg text-xs transition" onclick="aprovarPreCadastro(${id})">Aprovar</button>
+                                    <button class="bg-rose-50 hover:bg-rose-100 text-rose-600 font-medium px-3 py-1.5 rounded-lg text-xs transition" onclick="deletarPreCadastro(${id})">Recusar</button>
+                                </td>
+                            </tr>`;
+                    });
+                } else {
+                    tbody.innerHTML = `<tr><td colspan="6" class="p-4 text-center text-rose-400">Erro ao carregar pré-cadastros do servidor.</td></tr>`;
+                }
+            } catch (erro) {
+                console.error("Erro em pré-cadastros:", erro);
+                tbody.innerHTML = `<tr><td colspan="6" class="p-4 text-center text-rose-400">Servidor indisponível para pré-cadastros.</td></tr>`;
+            }
+        }
+
+        async function aprovarPreCadastro(id) {
+            if (!confirm("Pretende aprovar este pré-cadastro e matricular o aluno?")) return;
+
+            try {
+                // 1. Busca os dados atuais do pré-cadastro para transferir para os alunos
+                const respostaPre = await fetch(`${API_URL}/api/PreCadastros`);
+                if (!respostaPre.ok) throw new Error("Erro ao buscar dados do pré-cadastro.");
+                
+                const listaPre = await respostaPre.json();
+                const preCadastro = listaPre.find(p => (p.id || p.Id) === id);
+
+                if (!preCadastro) {
+                    alert("Pré-cadastro não encontrado.");
+                    return;
+                }
+
+                // Extrai os campos com segurança
+                const nomeValor = preCadastro.nomeAluno || preCadastro.NomeAluno || preCadastro.nome || preCadastro.Nome || '';
+                const serieValor = preCadastro.serie || preCadastro.Serie || '';
+                const respValor = preCadastro.responsavel || preCadastro.Responsavel || preCadastro.nomeResponsavel || '';
+                const emailValor = preCadastro.email || preCadastro.Email || '';
+                const telValor = preCadastro.telefone || preCadastro.Telefone || preCadastro.telefoneResponsavel || '';
+
+                // 2. Cria o aluno efetivado no endpoint de Alunos
+                const novoAlunoPayload = {
+                    nomeAluno: nomeValor,
+                    NomeAluno: nomeValor,
+                    nome: nomeValor,
+                    serie: serieValor,
+                    Serie: serieValor,
+                    responsavel: respValor,
+                    Responsavel: respValor,
+                    email: emailValor,
+                    Email: emailValor,
+                    telefoneResponsavel: telValor,
+                    TelefoneResponsavel: telValor,
+                    telefone: telValor,
+                    Telefone: telValor
+                };
+
+                const respostaAluno = await fetch(`${API_URL}/api/Alunos`, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify(novoAlunoPayload)
+                });
+
+                if (!respostaAluno.ok) {
+                    throw new Error("Erro ao registar o aluno nos efetivados.");
+                }
+
+                // 3. Remove o pré-cadastro da lista de pendentes
+                const respostaDelete = await fetch(`${API_URL}/api/PreCadastros/${id}`, {
+                    method: 'DELETE'
+                });
+
+                if (!respostaDelete.ok) {
+                    console.warn("Aluno matriculado, mas houve um erro ao remover da lista de pré-cadastro.");
+                }
+
+                // Atualiza os quadros na tela
+                carregarPreCadastros();
+                carregarAlunos();
+
+            } catch (erro) {
+                console.error("Erro no processo de aprovação:", erro);
+                alert("Erro ao aprovar o pré-cadastro. Verifique o console.");
+            }
+        }
+
+        async function deletarPreCadastro(id) {
+            if (confirm("Pretende recusar/excluir este pré-cadastro?")) {
+                try {
+                    const resposta = await fetch(`${API_URL}/api/PreCadastros/${id}`, { method: 'DELETE' });
+                    if (resposta.ok) { carregarPreCadastros(); }
+                } catch (erro) { console.error("Erro:", erro); }
+            }
+        }
+
+        function abrirModalNovoAluno() {
+            document.getElementById('formNovoAlunoModal').reset();
+            const modal = document.getElementById('modalNovoAluno');
+            modal.classList.remove('hidden');
+            modal.classList.add('flex');
+        }
+
+        function fecharModalNovoAluno() {
+            const modal = document.getElementById('modalNovoAluno');
+            modal.classList.add('hidden');
+            modal.classList.remove('flex');
+        }
+
+        async function salvarNovoAlunoDireto(e) {
+            e.preventDefault();
+            const nomeValor = document.getElementById('novoNomeAluno').value.trim();
+            const serieValor = document.getElementById('novoSerie').value.trim();
+            const respValor = document.getElementById('novoResponsavel').value.trim();
+            const emailValor = document.getElementById('novoEmail').value.trim();
+            const telValor = document.getElementById('novoTelefone').value.trim();
+
+            const novoAluno = {
+                nomeAluno: nomeValor,
+                NomeAluno: nomeValor,
+                nome: nomeValor,
+                serie: serieValor,
+                Serie: serieValor,
+                responsavel: respValor,
+                Responsavel: respValor,
+                email: emailValor,
+                Email: emailValor,
+                telefoneResponsavel: telValor,
+                TelefoneResponsavel: telValor,
+                telefone: telValor,
+                Telefone: telValor
+            };
+
+            try {
+                const resposta = await fetch(`${API_URL}/api/Alunos`, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify(novoAluno)
+                });
+
+                if (resposta.ok) {
+                    fecharModalNovoAluno();
+                    carregarAlunos();
+                } else {
+                    alert("Erro ao matricular aluno diretamente.");
+                }
+            } catch (erro) {
+                console.error("Erro:", erro);
+                alert("Erro de conexão ao registrar aluno.");
+            }
+        }
+
+        async function carregarAlunos() {
+            const tbodyAlunos = document.getElementById('tabelaAlunos');
+            try {
+                const resposta = await fetch(`${API_URL}/api/Alunos`);
+                if (resposta.ok) {
+                    const lista = await resposta.json();
+                    tbodyAlunos.innerHTML = '';
+
+                    if (!lista || lista.length === 0) {
+                        tbodyAlunos.innerHTML = `<tr><td colspan="6" class="p-4 text-center text-slate-400">Nenhum aluno matriculado.</td></tr>`;
+                        return;
+                    }
+
+                    const alunosValidos = lista.filter(aluno => {
+                        const nome = aluno.nomeAluno || aluno.NomeAluno || aluno.nome || aluno.Nome || '';
+                        return nome && nome.trim() !== "" && nome !== "string";
+                    });
+
+                    if (alunosValidos.length === 0) {
+                        tbodyAlunos.innerHTML = `<tr><td colspan="6" class="p-4 text-center text-slate-400">Nenhum aluno válido encontrado.</td></tr>`;
+                        return;
+                    }
+
+                    alunosValidos.sort((a, b) => {
+                        const serieA = (a.serie || a.Serie || '').toLowerCase();
+                        const serieB = (b.serie || b.Serie || '').toLowerCase();
+                        if (serieA < serieB) return -1;
+                        if (serieA > serieB) return 1;
+
+                        const nomeA = (a.nomeAluno || a.NomeAluno || a.nome || a.Nome || '').toLowerCase();
+                        const nomeB = (b.nomeAluno || b.NomeAluno || b.nome || b.Nome || '').toLowerCase();
+                        return nomeA.localeCompare(nomeB);
+                    });
+
+                    alunosValidos.forEach(aluno => {
+                        const id = aluno.id || aluno.Id;
+                        const nomeAluno = aluno.nomeAluno || aluno.NomeAluno || aluno.nome || aluno.Nome || '-';
+                        const serie = aluno.serie || aluno.Serie || '-';
+                        const nomeResponsavel = aluno.responsavel || aluno.Responsavel || aluno.nomeResponsavel || aluno.NomeResponsavel || '-';
+                        const telefone = aluno.telefoneResponsavel || aluno.TelefoneResponsavel || aluno.telefone || aluno.Telefone || aluno.email || aluno.Email || '-';
+
+                        tbodyAlunos.innerHTML += `
+                            <tr class="hover:bg-slate-50/50 transition">
+                                <td class="p-4 font-bold text-slate-500">#${id}</td>
+                                <td class="p-4 font-medium text-slate-900">${nomeAluno}</td>
+                                <td class="p-4">
+                                    <span class="bg-amber-50 text-amber-700 font-semibold px-2.5 py-1 rounded-full text-xs">${serie}</span>
+                                </td>
+                                <td class="p-4 text-slate-600">${nomeResponsavel}</td>
+                                <td class="p-4 text-slate-600">${telefone}</td>
+                                <td class="p-4 text-right">
+                                    <button class="bg-rose-50 hover:bg-rose-100 text-rose-600 font-medium px-3 py-1.5 rounded-lg text-xs transition" onclick="deletarAluno(${id})">Excluir</button>
+                                </td>
+                            </tr>`;
+                    });
+                } else {
+                    tbodyAlunos.innerHTML = `<tr><td colspan="6" class="p-4 text-center text-rose-400">Erro ao carregar alunos do servidor.</td></tr>`;
+                }
+            } catch (erro) {
+                console.error("Erro ao carregar alunos:", erro);
+                tbodyAlunos.innerHTML = `<tr><td colspan="6" class="p-4 text-center text-rose-400">Servidor indisponível para alunos.</td></tr>`;
+            }
+        }
+
+        async function deletarAluno(id) {
+            if (confirm("Tens a certeza que pretendes excluir este aluno?")) {
+                try {
+                    const resposta = await fetch(`${API_URL}/api/Alunos/${id}`, { method: 'DELETE' });
+                    if (resposta.ok) { carregarAlunos(); }
+                } catch (erro) { console.error("Erro:", erro); }
+            }
+        }
+
+        async function carregarRelatorios() {
+            const tbody = document.getElementById('tabelaRelatorios');
+            try {
+                const resposta = await fetch(`${API_URL}/api/RelatoriosDesempenho`);
+                if (resposta.ok) {
+                    const lista = await resposta.json();
+                    listaRelatoriosCache = lista;
+                    tbody.innerHTML = '';
+
+                    if (!lista || lista.length === 0) {
+                        tbody.innerHTML = `<tr><td colspan="4" class="p-4 text-center text-slate-400">Nenhum relatório registado.</td></tr>`;
+                        return;
+                    }
+
+                    lista.forEach((r, index) => {
+                        const id = r.id || r.Id;
+                        const titulo = r.titulo || r.Titulo || 'Comunicado';
+                        const dataEmissao = r.dataAvaliacao || r.DataAvaliacao || r.dataEmissao || r.DataEmissao || r.data || r.Data;
+                        const alunoId = r.alunoId || r.AlunoId;
+
+                        const tipoBadge = (!alunoId || alunoId === 0)
+                            ? `<span class="bg-blue-50 text-blue-700 font-medium px-2.5 py-1 rounded-full text-xs">Geral (Escola)</span>`
+                            : `<span class="bg-emerald-50 text-emerald-700 font-medium px-2.5 py-1 rounded-full text-xs">Individual (Aluno ID: ${alunoId})</span>`;
+
+                        // Formata a data garantindo o fuso horário de Brasília
+                        const dataFormatada = dataEmissao 
+                            ? new Date(dataEmissao).toLocaleDateString('pt-BR', { timeZone: 'America/Sao_Paulo' }) 
+                            : '-';
+
+                        tbody.innerHTML += `
+                            <tr class="hover:bg-slate-50/50 transition">
+                                <td class="p-4 font-semibold text-emerald-600 hover:underline cursor-pointer" onclick="abrirModalLeitura(${index})">${titulo}</td>
+                                <td class="p-4">${tipoBadge}</td>
+                                <td class="p-4 text-slate-600">${dataFormatada}</td>
+                                <td class="p-4 text-right">
+                                    <button class="bg-rose-50 hover:bg-rose-100 text-rose-600 font-medium px-3 py-1.5 rounded-lg text-xs transition" onclick="deletarRelatorio(${id})">Excluir</button>
+                                </td>
+                            </tr>`;
+                    });
+                } else {
+                    tbody.innerHTML = `<tr><td colspan="4" class="p-4 text-center text-rose-400">Erro ao carregar relatórios.</td></tr>`;
+                }
+            } catch (erro) {
+                console.error("Erro ao carregar relatórios:", erro);
+                tbody.innerHTML = `<tr><td colspan="4" class="p-4 text-center text-rose-400">Servidor indisponível para relatórios.</td></tr>`;
+            }
+        }
+
+        function abrirModalLeitura(index) {
+            const r = listaRelatoriosCache[index];
+            if (!r) return;
+
+            const titulo = r.titulo || r.Titulo || 'Comunicado';
+            const conteudo = r.descricao || r.Descricao || r.conteudo || r.Conteudo || r.mensagem || r.Mensagem || r.texto || r.Texto || 'Sem conteúdo detalhado.';
+            const dataEmissao = r.dataAvaliacao || r.DataAvaliacao || r.dataEmissao || r.DataEmissao || r.data || r.Data;
+            const alunoId = r.alunoId || r.AlunoId;
+
+            document.getElementById('modalTitulo').innerText = titulo;
+            document.getElementById('modalConteudo').innerText = conteudo;
+            
+            // Exibe a data e hora completas no fuso de Brasília
+            document.getElementById('modalData').innerText = dataEmissao 
+                ? new Date(dataEmissao).toLocaleString('pt-BR', { timeZone: 'America/Sao_Paulo', dateStyle: 'short', timeStyle: 'medium' }) 
+                : 'Data não informada';
+
+            const badgeElement = document.getElementById('modalTipoBadge');
+            if (!alunoId || alunoId === 0) {
+                badgeElement.className = "bg-blue-50 text-blue-700 font-medium px-2.5 py-1 rounded-full text-xs";
+                badgeElement.innerText = "Geral (Escola)";
+            } else {
+                badgeElement.className = "bg-emerald-50 text-emerald-700 font-medium px-2.5 py-1 rounded-full text-xs";
+                badgeElement.innerText = `Individual (Aluno ID: ${alunoId})`;
+            }
+
+            const modal = document.getElementById('modalLeitura');
+            modal.classList.remove('hidden');
+            modal.classList.add('flex');
+        }
+
+        function fecharModalLeitura() {
+            const modal = document.getElementById('modalLeitura');
+            modal.classList.add('hidden');
+            modal.classList.remove('flex');
+        }
+
+        async function abrirModalRelatorio() {
+            document.getElementById('formRelatorioModal').reset();
+            const selectAlunos = document.getElementById('relAlunoId');
+            selectAlunos.innerHTML = `<option value="">📢 Geral (Para todos os alunos / Escola)</option>`;
+            
+            try {
+                const resposta = await fetch(`${API_URL}/api/Alunos`);
+                if (resposta.ok) {
+                    const lista = await resposta.json();
+                    lista.forEach(aluno => {
+                        const id = aluno.id || aluno.Id;
+                        const nome = aluno.nomeAluno || aluno.NomeAluno || aluno.nome || aluno.Nome || '';
+                        const serie = aluno.serie || aluno.Serie || '';
+                        if (nome && nome !== "string") {
+                            selectAlunos.innerHTML += `<option value="${id}">${nome} (${serie}) - ID: ${id}</option>`;
+                        }
+                    });
+                }
+            } catch (erro) { console.error("Erro ao carregar alunos no modal:", erro); }
+
+            const modal = document.getElementById('modalRelatorio');
+            modal.classList.remove('hidden');
+            modal.classList.add('flex');
+        }
+
+        function fecharModalRelatorio() {
+            const modal = document.getElementById('modalRelatorio');
+            modal.classList.add('hidden');
+            modal.classList.remove('flex');
+        }
+
+        async function salvarRelatorio(e) {
+            e.preventDefault();
+            const titulo = document.getElementById('relTitulo').value.trim();
+            const textoConteudo = document.getElementById('relConteudo').value.trim();
+            const alunoIdValor = document.getElementById('relAlunoId').value;
+
+            const idNumerico = (alunoIdValor === "" || isNaN(alunoIdValor)) ? 0 : Number(alunoIdValor);
+
+            // Pega a data atual e ajusta manualmente subtraindo 3 horas para compensar o fuso UTC do servidor Render
+            const agora = new Date();
+            agora.setHours(agora.getHours() - 3);
+            const dataIsoCorrigida = agora.toISOString();
+
+            const novoRelatorio = {
+                titulo: titulo,
+                Titulo: titulo,
+                descricao: textoConteudo,
+                Descricao: textoConteudo,
+                conteudo: textoConteudo,
+                Conteudo: textoConteudo,
+                alunoId: idNumerico,
+                AlunoId: idNumerico,
+                dataAvaliacao: dataIsoCorrigida
+            };
+
+            try {
+                const resposta = await fetch(`${API_URL}/api/RelatoriosDesempenho`, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify(novoRelatorio)
+                });
+
+                if (resposta.ok) {
+                    fecharModalRelatorio();
+                    carregarRelatorios();
+                } else {
+                    const erroDetalhe = await resposta.text();
+                    console.error("Erro da API ao salvar relatório:", erroDetalhe);
+                    alert("Erro ao publicar relatório. Verifique os dados no console.");
+                }
+            } catch (erro) {
+                console.error("Erro de conexão:", erro);
+                alert("Erro de conexão ao publicar.");
+            }
+        }
+
+        async function deletarRelatorio(id) {
+            if (confirm("Tens a certeza que pretendes excluir este relatório?")) {
+                try {
+                    const resposta = await fetch(`${API_URL}/api/RelatoriosDesempenho/${id}`, { method: 'DELETE' });
+                    if (resposta.ok) { carregarRelatorios(); }
+                } catch (erro) { console.error("Erro:", erro); }
+            }
+        }
+    </script>
+</body>
+</html>
