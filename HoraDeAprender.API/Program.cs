@@ -8,9 +8,11 @@ using HoraDeAprender.API.Data;
 var builder = WebApplication.CreateBuilder(args);
 
 // Configurar PostgreSQL (Npgsql)
-var connectionString = builder.Configuration.GetConnectionString("DefaultConnection")
+var rawConnectionString = builder.Configuration.GetConnectionString("DefaultConnection")
     ?? builder.Configuration["DATABASE_URL"]
     ?? throw new InvalidOperationException("Connection string do PostgreSQL não configurada.");
+
+var connectionString = NormalizeConnectionString(rawConnectionString);
 
 builder.Services.AddDbContext<AppDbContext>(options =>
     options.UseNpgsql(connectionString));
@@ -83,7 +85,7 @@ builder.Services.AddAuthentication(options =>
 
 var app = builder.Build();
 
-// Criar tabelas no PostgreSQL automaticamente no arranque caso ainda não existam
+// Aplicar migrations do PostgreSQL automaticamente no arranque
 using (var scope = app.Services.CreateScope())
 {
     var db = scope.ServiceProvider.GetRequiredService<AppDbContext>();
@@ -149,3 +151,22 @@ app.UseAuthorization();
 app.MapControllers();
 
 app.Run();
+
+static string NormalizeConnectionString(string raw)
+{
+    var trimmed = raw.Trim();
+    if (!trimmed.StartsWith("postgresql://", StringComparison.OrdinalIgnoreCase) &&
+        !trimmed.StartsWith("postgres://", StringComparison.OrdinalIgnoreCase))
+    {
+        return trimmed;
+    }
+
+    var uri = new Uri(trimmed);
+    var userInfo = uri.UserInfo.Split(':', 2);
+    var username = Uri.UnescapeDataString(userInfo[0]);
+    var password = userInfo.Length > 1 ? Uri.UnescapeDataString(userInfo[1]) : "";
+    var database = uri.AbsolutePath.TrimStart('/');
+    var port = uri.Port > 0 ? uri.Port : 5432;
+
+    return $"Host={uri.Host};Port={port};Database={database};Username={username};Password={password};SSL Mode=Require;Trust Server Certificate=true";
+}
