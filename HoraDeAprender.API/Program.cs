@@ -7,9 +7,13 @@ using HoraDeAprender.API.Data;
 
 var builder = WebApplication.CreateBuilder(args);
 
-// Configurar SQLite
+// Configurar PostgreSQL (Npgsql)
+var connectionString = builder.Configuration.GetConnectionString("DefaultConnection")
+    ?? builder.Configuration["DATABASE_URL"]
+    ?? throw new InvalidOperationException("Connection string do PostgreSQL não configurada.");
+
 builder.Services.AddDbContext<AppDbContext>(options =>
-    options.UseSqlite(builder.Configuration.GetConnectionString("DefaultConnection") ?? "Data Source=horadeaprender.db"));
+    options.UseNpgsql(connectionString));
 
 // 1. REGISTAR SERVIÇO DE CORS
 builder.Services.AddCors(options =>
@@ -79,11 +83,11 @@ builder.Services.AddAuthentication(options =>
 
 var app = builder.Build();
 
-// Criar base de dados SQLite automaticamente no arranque
+// Criar tabelas no PostgreSQL automaticamente no arranque caso ainda não existam
 using (var scope = app.Services.CreateScope())
 {
     var db = scope.ServiceProvider.GetRequiredService<AppDbContext>();
-    db.Database.EnsureCreated();
+    db.Database.Migrate();
 }
 
 // Servir index.html e arquivos estáticos da pasta wwwroot na raiz (/)

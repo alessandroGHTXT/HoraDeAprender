@@ -18,7 +18,7 @@ namespace HoraDeAprender.API.Data
             var builder = new DbContextOptionsBuilder<AppDbContext>();
             var connectionString = configuration.GetConnectionString("DefaultConnection") ?? "Data Source=horadeaprender.db";
 
-            builder.UseSqlite(connectionString);
+            builder.UseNpgsql(connectionString);
 
             return new AppDbContext(builder.Options);
         }
