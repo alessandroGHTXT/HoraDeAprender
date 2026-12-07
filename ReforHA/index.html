@@ -47,29 +47,26 @@
 </div>
 
 <script>
-    // 1. Definição da URL da API (detecta se está a correr localmente ou na internet)
-    const API_URL = window.location.hostname === 'localhost' || window.location.hostname === '127.0.0.1'
-        ? 'http://localhost:5062' 
-        : 'https://sua-api-na-nuvem.onrender.com'; // Depois substituirá por este link quando publicar a API
+    const API_URL = 'https://horadeaprender.onrender.com';
 
     document.getElementById('formPreCadastro').addEventListener('submit', async function(e) {
         e.preventDefault();
 
-        // 2. Recolher os dados do formulário
         const dados = {
-            NomeAluno: document.getElementById('nomeAluno').value,
-            Serie: document.getElementById('serie').value,
-            NomeResponsavel: document.getElementById('nomeResponsavel').value,
-            EmailResponsavel: document.getElementById('emailResponsavel').value,
-            TelefoneResponsavel: document.getElementById('telefoneResponsavel').value
+            NomeAluno: document.getElementById('nomeAluno').value.trim(),
+            Serie: document.getElementById('serie').value.trim(),
+            NomeResponsavel: document.getElementById('nomeResponsavel').value.trim(),
+            EmailResponsavel: document.getElementById('emailResponsavel').value.trim(),
+            TelefoneResponsavel: document.getElementById('telefoneResponsavel').value.trim()
         };
 
         const divMensagem = document.getElementById('mensagem');
+        const btnSubmit = this.querySelector('button[type="submit"]');
         divMensagem.style.color = '#555';
         divMensagem.textContent = 'A enviar...';
+        btnSubmit.disabled = true;
 
         try {
-            // 3. Fazer o requisição POST usando a URL dinâmica
             const resposta = await fetch(`${API_URL}/api/PreCadastros`, {
                 method: 'POST',
                 headers: {
@@ -90,7 +87,9 @@
         } catch (erro) {
             console.error("Erro de conexão:", erro);
             divMensagem.style.color = 'red';
-            divMensagem.textContent = 'Erro de conexão com o servidor. Verifique se a API está a rodar.';
+            divMensagem.textContent = 'Erro de conexão com o servidor. Tente novamente em instantes.';
+        } finally {
+            btnSubmit.disabled = false;
         }
     });
 </script>

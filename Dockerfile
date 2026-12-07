@@ -5,12 +5,18 @@ WORKDIR /app
 COPY ["HoraDeAprender.API/HoraDeAprender.API.csproj", "HoraDeAprender.API/"]
 RUN dotnet restore "HoraDeAprender.API/HoraDeAprender.API.csproj"
 
-# Copiar o resto do código e compilar
+# Copiar o resto do código e publicar em /out
 COPY . .
-WORKDIR "/app/HoraDeAprender.API"
+WORKDIR /app/HoraDeAprender.API
 RUN dotnet publish -c Release -o /out
 
-FROM mcr.microsoft.com/dotnet/aspnet:10.0 AS runtime
+# Estágio final (runtime) com a dependência nativa necessária pelo Npgsql
+FROM mcr.microsoft.com/dotnet/aspnet:10.0 AS final
 WORKDIR /app
+
+RUN apt-get update \
+    && apt-get install -y --no-install-recommends libgssapi-krb5-2 \
+    && rm -rf /var/lib/apt/lists/*
+
 COPY --from=build /out .
 ENTRYPOINT ["dotnet", "HoraDeAprender.API.dll"]
